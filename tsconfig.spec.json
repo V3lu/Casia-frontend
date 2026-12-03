@@ -10,6 +10,7 @@
     ]
   },
   "include": [
+    "Management/Inventory/inventory-intelligence/**/*.spec.ts",
     "Shell/src/**/*.spec.ts",
     "Shell/src/**/*.d.ts"
   ],

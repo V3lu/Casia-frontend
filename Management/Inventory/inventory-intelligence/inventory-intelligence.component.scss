@@ -1,0 +1,167 @@
+@use '../../../Shared/styles/module-shell';
+
+.forecast-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid rgba(95, 224, 164, 0.28);
+  border-radius: 1rem;
+  color: #d7eee3;
+  background: rgba(25, 82, 59, 0.24);
+}
+
+.forecast-notice i {
+  margin-top: 0.15rem;
+  color: #5fe0a4;
+}
+
+.forecast-notice p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.planning-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(12rem, 1fr)) auto;
+  align-items: end;
+  gap: 1rem;
+  padding-top: 0.5rem;
+}
+
+.planning-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  color: #cbd5e1;
+  font-size: 0.88rem;
+}
+
+.planning-field input {
+  width: 100%;
+}
+
+.planning-horizon {
+  margin: 0;
+  padding: 0.8rem 0;
+  color: #94a3b8;
+}
+
+.planning-horizon strong {
+  color: #5fe0a4;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-height: 9rem;
+}
+
+.metric-label,
+.metric-card small {
+  color: #94a3b8;
+}
+
+.metric-card strong {
+  color: #f8fafc;
+  font-size: 1.8rem;
+}
+
+.forecast-table-card {
+  min-width: 0;
+}
+
+.forecast-table-wrapper {
+  overflow-x: auto;
+}
+
+.product-cell,
+.recommendation-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.product-cell strong,
+.recommendation-cell strong {
+  color: #f8fafc;
+}
+
+.product-cell small,
+.expiry-units {
+  color: #94a3b8;
+}
+
+.scenario-input {
+  width: 7rem;
+  min-height: 2.4rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid #34424c;
+  border-radius: 0.55rem;
+  color: #f8fafc;
+  background: #10171f;
+}
+
+.scenario-input:focus {
+  border-color: #5fe0a4;
+  outline: 2px solid rgba(95, 224, 164, 0.2);
+}
+
+.scenario-input[aria-invalid='true'] {
+  border-color: #fb7185;
+}
+
+.muted-value,
+.empty-state {
+  color: #94a3b8;
+}
+
+.healthy-value {
+  color: #5fe0a4;
+}
+
+.negative-value,
+.expiry-warning,
+.field-error {
+  color: #fb7185;
+}
+
+.expiry-units {
+  display: block;
+  margin-top: 0.2rem;
+}
+
+.validation-row td {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.field-error {
+  font-size: 0.8rem;
+}
+
+.empty-state {
+  padding: 1.5rem 0;
+}
+
+.module-status--error {
+  color: #fecdd3;
+}
+
+@media (max-width: 900px) {
+  .planning-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .metric-grid {
+    grid-template-columns: 1fr;
+  }
+}

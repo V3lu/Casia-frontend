@@ -37,6 +37,7 @@ export class SidebarComponent {
     { label: 'Dashboard', icon: 'pi pi-th-large', route: '/Dashboard', roles: ['Admin', 'Manager', 'Warehouse', 'Sales'] },
     { label: 'Analytics', icon: 'pi pi-chart-line', route: '/Analytics', roles: ['Admin', 'Manager', 'Sales'] },
     { label: 'Products', icon: 'pi pi-box', route: '/Products', roles: ['Admin', 'Manager', 'Warehouse'] },
+    { label: 'Inventory Intelligence', icon: 'pi pi-sparkles', route: '/Inventory-intelligence', roles: ['Admin', 'Manager', 'Warehouse'] },
     { label: 'Categories', icon: 'pi pi-tags', route: '/Categories', roles: ['Admin', 'Manager'] },
     { label: 'Low Stock', icon: 'pi pi-exclamation-triangle', route: '/Low-stock', roles: ['Admin', 'Manager', 'Warehouse'] },
     { label: 'Expiring Soon', icon: 'pi pi-clock', route: '/Expiring-soon', roles: ['Admin', 'Manager', 'Warehouse'] },

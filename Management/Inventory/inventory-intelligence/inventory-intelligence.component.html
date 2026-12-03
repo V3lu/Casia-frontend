@@ -1,0 +1,198 @@
+<div class="dashboard-shell">
+    <p-toolbar class="top-toolbar">
+        <ng-template #start>
+            <div class="toolbar-brand">
+                <div class="toolbar-brand__dot"></div>
+                <div>
+                    <h2>Inventory intelligence</h2>
+                    <p>Plan replenishment and spot stock at risk before it becomes waste.</p>
+                </div>
+            </div>
+        </ng-template>
+
+        <ng-template #center>
+            <div class="toolbar-search">
+                <i class="pi pi-search"></i>
+                <input pInputText placeholder="Search products" [value]="searchTerm()" (input)="setSearchTerm($any($event.target).value)" />
+            </div>
+        </ng-template>
+
+        <ng-template #end>
+            <div class="toolbar-actions">
+                <p-button label="Refresh" icon="pi pi-refresh" severity="secondary" [loading]="isLoading()" (onClick)="loadProducts()"></p-button>
+                <p-button label="Load demo assumptions" icon="pi pi-sparkles" [outlined]="true" [disabled]="isLoading() || hasError()" (onClick)="loadDemoAssumptions()"></p-button>
+                <p-button label="Clear scenario" icon="pi pi-undo" [text]="true" (onClick)="clearAssumptions()"></p-button>
+            </div>
+        </ng-template>
+    </p-toolbar>
+
+    <section class="forecast-notice" aria-label="Forecast data note">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <p>
+            Forecasts use editable daily-demand assumptions because product-level sales history is not available yet.
+            Demo assumptions are illustrative, not measured sales. Expiry exposure uses each product’s expiry date
+            and current quantity; batch-level expiry is not tracked.
+        </p>
+    </section>
+
+    @if (isLoading()) {
+        <p class="module-status" role="status">Loading inventory...</p>
+    }
+    @if (hasError()) {
+        <p class="module-status module-status--error" role="alert">
+            Inventory could not be loaded. Check the service and try refreshing.
+        </p>
+    }
+
+    <section class="planning-controls" aria-label="Forecast planning settings">
+        <p-card class="module-card">
+            <ng-template #title>Planning assumptions</ng-template>
+            <ng-template #subtitle>Recommendations cover supplier lead time plus your target stock coverage.</ng-template>
+            <div class="planning-fields">
+                <label class="planning-field">
+                    <span>Supplier lead time (days)</span>
+                    <input pInputText type="number" min="1" step="1" [value]="leadTimeDays()" (input)="setPlanningDays('leadTimeDays', $any($event.target).value)" />
+                </label>
+                <label class="planning-field">
+                    <span>Target stock coverage (days)</span>
+                    <input pInputText type="number" min="1" step="1" [value]="targetCoverDays()" (input)="setPlanningDays('targetCoverDays', $any($event.target).value)" />
+                </label>
+                <p class="planning-horizon">
+                    Planning horizon: <strong>{{ planningDays() }} days</strong>
+                </p>
+                @if (planningError()) {
+                    <small class="field-error" role="alert">{{ planningError() }}</small>
+                }
+            </div>
+        </p-card>
+    </section>
+
+    @if (!isLoading() && !hasError()) {
+        <section class="metric-grid" aria-label="Inventory forecast summary">
+            <p-card class="metric-card">
+                <span class="metric-label">Stockout risk before delivery</span>
+                <strong>{{ stockoutRiskCount() }}</strong>
+                <small>Products projected to run out within {{ leadTimeDays() }} days</small>
+            </p-card>
+            <p-card class="metric-card">
+                <span class="metric-label">Suggested reorders</span>
+                <strong>{{ reorderCount() }}</strong>
+                <small>Products below target coverage</small>
+            </p-card>
+            <p-card class="metric-card">
+                <span class="metric-label">Units nearing expiry</span>
+                <strong>{{ expiryExposureUnits() }}</strong>
+                <small>Expiry date within {{ planningDays() }} days</small>
+            </p-card>
+        </section>
+
+        <p-card class="module-card forecast-table-card">
+            <ng-template #title>SKU forecast and order simulator</ng-template>
+            <ng-template #subtitle>
+                Enter average units sold per day. Proposed orders are assumed to arrive after the lead time.
+            </ng-template>
+
+            @if (filteredRows().length) {
+                <div class="forecast-table-wrapper">
+                    <p-table [value]="filteredRows()" [paginator]="true" [rows]="10" [tableStyle]="{ 'min-width': '1100px' }">
+                        <ng-template #header>
+                            <tr>
+                                <th>Product</th>
+                                <th>On hand</th>
+                                <th>Avg. demand / day</th>
+                                <th>Stockout estimate</th>
+                                <th>Suggested order</th>
+                                <th>What-if order</th>
+                                <th>Projected stock at horizon</th>
+                                <th>Expiry</th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-row>
+                            <tr>
+                                <td>
+                                    <div class="product-cell">
+                                        <strong>{{ row.product.name }}</strong>
+                                        <small>{{ row.product.categoryName ?? 'Unassigned' }}</small>
+                                    </div>
+                                </td>
+                                <td>{{ row.product.stockQuantity ?? 0 }}</td>
+                                <td>
+                                    <input
+                                        class="scenario-input"
+                                        type="number"
+                                        min="0"
+                                        step="0.1"
+                                        [attr.aria-label]="'Average daily demand for ' + row.product.name"
+                                        [attr.aria-invalid]="inputErrors()[row.product.id] ? 'true' : null"
+                                        [value]="row.averageDailyDemand ?? ''"
+                                        (input)="setDemandRate(row.product.id, $any($event.target).value)"
+                                        placeholder="Set rate"
+                                    />
+                                </td>
+                                <td>
+                                    <p-tag
+                                        [value]="formatStockout(row)"
+                                        [severity]="row.isStockoutRisk ? 'danger' : 'info'"
+                                    ></p-tag>
+                                </td>
+                                <td>
+                                    @if (row.reorderQuantity === null) {
+                                        <span class="muted-value">Add demand rate</span>
+                                    } @else if (row.reorderQuantity > 0) {
+                                        <div class="recommendation-cell">
+                                            <strong>{{ row.reorderQuantity }} units</strong>
+                                            <p-button
+                                                label="Use suggestion"
+                                                size="small"
+                                                [text]="true"
+                                                (onClick)="applySuggestedOrder(row)"
+                                            ></p-button>
+                                        </div>
+                                    } @else {
+                                        <span class="healthy-value">On target</span>
+                                    }
+                                </td>
+                                <td>
+                                    <input
+                                        class="scenario-input"
+                                        type="number"
+                                        min="0"
+                                        step="1"
+                                        [attr.aria-label]="'Proposed order quantity for ' + row.product.name"
+                                        [attr.aria-invalid]="inputErrors()[row.product.id] ? 'true' : null"
+                                        [value]="row.proposedOrderQuantity"
+                                        (input)="setProposedOrder(row.product.id, $any($event.target).value)"
+                                    />
+                                </td>
+                                <td>
+                                    @if (row.projectedStockAtHorizon === null) {
+                                        <span class="muted-value">Add demand rate</span>
+                                    } @else {
+                                        <strong [class.negative-value]="row.projectedStockAtHorizon < 0">
+                                            {{ row.projectedStockAtHorizon | number:'1.0-1' }} units
+                                        </strong>
+                                    }
+                                </td>
+                                <td>
+                                    <span [class.expiry-warning]="row.expiryExposureUnits > 0">{{ formatExpiry(row) }}</span>
+                                    @if (row.expiryExposureUnits > 0) {
+                                        <small class="expiry-units">{{ row.expiryExposureUnits }} units exposed</small>
+                                    }
+                                </td>
+                            </tr>
+                            @if (inputErrors()[row.product.id]) {
+                                <tr class="validation-row">
+                                    <td colspan="8"><small class="field-error" role="alert">{{ inputErrors()[row.product.id] }}</small></td>
+                                </tr>
+                            }
+                        </ng-template>
+                    </p-table>
+                </div>
+            } @else if (products().length) {
+                <p class="empty-state" role="status">No products match your search.</p>
+            } @else {
+                <p class="empty-state" role="status">No products are available to forecast.</p>
+            }
+        </p-card>
+    }
+</div>

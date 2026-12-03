@@ -5,6 +5,7 @@ export * from './Main/analytics/analytics.component';
 // Inventory
 export * from './Inventory/categories/categories.component';
 export * from './Inventory/expiring-soon/expiring-soon.component';
+export * from './Inventory/inventory-intelligence/inventory-intelligence.component';
 export * from './Inventory/low-stock/low-stock.component';
 export * from './Inventory/products/products.component';
 
